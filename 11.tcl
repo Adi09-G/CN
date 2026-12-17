@@ -1,4 +1,3 @@
-
 # Create Simulator
 set ns [new Simulator]
 
@@ -75,12 +74,33 @@ $ns at 2.5 "$ping0 send"
 $ns at 0.3 "$cbr start"
 $ns at 4.0 "$cbr stop"
 
+# Count Dropped Packets
+proc countDrops {filename} {
+    set fp [open $filename r]
+    set drops 0
+
+    while {[gets $fp line] >= 0} {
+        set fields [split $line]
+        if {[lindex $fields 0] == "d"} {
+            incr drops
+        }
+    }
+
+    close $fp
+    return $drops
+}
+
 # Finish Procedure
 proc finish {} {
     global ns tf nf
+
     $ns flush-trace
     close $tf
     close $nf
+
+    set drops [countDrops "exp11.tr"]
+    puts "Total Packets Dropped = $drops"
+
     exec nam exp11.nam &
     exit 0
 }
