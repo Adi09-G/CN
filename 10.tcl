@@ -1,4 +1,3 @@
-
 # Create Simulator
 set ns [new Simulator]
 
@@ -48,12 +47,33 @@ $cbr attach-agent $udp
 $ns at 0.5 "$cbr start"
 $ns at 4.5 "$cbr stop"
 
+# Count Dropped Packets
+proc countDrops {filename} {
+    set fp [open $filename r]
+    set drops 0
+
+    while {[gets $fp line] >= 0} {
+        set fields [split $line]
+        if {[lindex $fields 0] == "d"} {
+            incr drops
+        }
+    }
+
+    close $fp
+    return $drops
+}
+
 # Finish Procedure
 proc finish {} {
     global ns tf nf
+
     $ns flush-trace
     close $tf
     close $nf
+
+    set drops [countDrops "exp10.tr"]
+    puts "Total Packets Dropped = $drops"
+
     exec nam exp10.nam &
     exit 0
 }
