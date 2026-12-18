@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <vector>
 #include <climits>
@@ -28,7 +27,6 @@ int main() {
     vector<int> dist(V, INT_MAX);
     dist[source] = 0;
 
-    // Relax all edges V-1 times
     for (int i = 1; i < V; i++) {
         for (int j = 0; j < E; j++) {
             int u = edges[j].src;
@@ -42,7 +40,6 @@ int main() {
         }
     }
 
-    // Check for negative-weight cycle
     for (int j = 0; j < E; j++) {
         int u = edges[j].src;
         int v = edges[j].dest;
